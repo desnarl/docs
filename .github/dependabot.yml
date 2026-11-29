@@ -1,0 +1,35 @@
+version: 2
+updates:
+  - package-ecosystem: "npm"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      # The @docusaurus/* packages are pinned to one exact version and must
+      # move together (a mismatch fails the build). Grouped across ALL update
+      # types, and listed before minor-and-patch, so a major bump never splits
+      # into one PR per package that each fail alone. Same pattern as web's
+      # vitest group.
+      docusaurus:
+        patterns:
+          - "@docusaurus/*"
+      # Batches every non-major bump into one PR a week instead of one PR per
+      # package: the noise is the sheer count of trivial patch/minor bumps, not
+      # majors.
+      minor-and-patch:
+        update-types:
+          - "minor"
+          - "patch"
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "weekly"
+    cooldown:
+      default-days: 7
+    groups:
+      actions:
+        update-types:
+          - "minor"
+          - "patch"

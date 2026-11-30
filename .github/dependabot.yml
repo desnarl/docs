@@ -6,6 +6,10 @@ updates:
       interval: "weekly"
     cooldown:
       default-days: 7
+    ignore:
+      # TypeScript 7 removed "baseUrl", which tsconfig.json sets, so typecheck fails (PR #101, closed).
+      - dependency-name: "typescript"
+        update-types: ["version-update:semver-major"]
     groups:
       # The @docusaurus/* packages are pinned to one exact version and must
       # move together (a mismatch fails the build). Grouped across ALL update

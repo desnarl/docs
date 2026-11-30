@@ -101,6 +101,8 @@ If a query takes much longer than that, the cause is usually the workspace or th
 
 **Bug reports and feature requests** go to Issues on the public repository, [`desnarl/crossrepograph`](https://github.com/desnarl/crossrepograph/issues). Issues are public, and they are not a support channel: there is no promised response time. **Never post a license key, the contents of `query-log.jsonl` or `graph.db`, repo or package names you treat as confidential, or file paths from your workspace.** Share the Desnarl version, the exact error line printed on stderr, and the text of any notice a tool result showed (for example an unverified or payment-problem notice).
 
+**Security vulnerabilities** never go to Issues. Report them privately, as described in [Reporting a vulnerability](./security/reporting-a-vulnerability.md).
+
 **Problems with your license or payment** go through an **in-portal ticket system**, from inside the license portal at [desnarl.com](https://desnarl.com) once you have created an account and signed in. That system is not live yet; this page will link to it once it ships.
 
 **There is no email support and no public Discord (or other community) support channel, for any tier.** Desnarl v0.2.0 has no self-diagnostic report, so there is nothing to export. Never send `graph.db`, `query-log.jsonl` or any indexed repo content off your own network for debugging: Desnarl's data-custody guarantee depends on that content staying with you, and a bug report is not an exception to it.

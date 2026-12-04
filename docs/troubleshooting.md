@@ -83,7 +83,7 @@ If the client shows the server as failed but nothing prints in a terminal, the l
 
 ## Only `crossrepo_license_required` appears, or Desnarl's tools are missing
 
-With no license key, or one that is not `crg_` followed by 32 lowercase letters or digits, the host connects and shows a single tool, `crossrepo_license_required`. Its text tells you to set `CROSSREPOGRAPH_LICENSE_KEY`. The eight query tools do not appear. The server also prints the message on stderr, which you will see if you launch it from a terminal.
+With no license key, or one that is not `crg_` followed by 32 lowercase letters or digits, the host connects and shows a single tool, `crossrepo_license_required`. Its text tells you to set `CROSSREPOGRAPH_LICENSE_KEY`. The nine tools do not appear. The server also prints the message on stderr, which you will see if you launch it from a terminal.
 
 Fix: set `CROSSREPOGRAPH_LICENSE_KEY` in the environment the host passes to the server (for example the `env` block in the [install page](./getting-started/install.md#add-it-to-your-mcp-client)), then restart the host. We have not verified that any host refreshes its tool list without a restart. If the tools are missing and `crossrepo_license_required` is not shown either, check the key first, then see [Client compatibility](./getting-started/compatibility.md#missing-key).
 

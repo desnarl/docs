@@ -40,7 +40,7 @@ Early keys are issued by hand. Request one at [desnarl.com/request-key](https://
 
 ### If the key is missing or malformed
 
-The server still starts and completes the MCP handshake, so your client shows it as connected. It exposes exactly one tool, `crossrepo_license_required`, and none of the eight [query tools](../mcp-tools/reference.md). The tool's description and the server's MCP instructions carry the same text, which tells you to set `CROSSREPOGRAPH_LICENSE_KEY`; calling the tool returns that text. In this state the server opens no database, reads no workspace and makes no network call.
+The server still starts and completes the MCP handshake, so your client shows it as connected. It exposes exactly one tool, `crossrepo_license_required`, and none of the nine [tools](../mcp-tools/reference.md). The tool's description and the server's MCP instructions carry the same text, which tells you to set `CROSSREPOGRAPH_LICENSE_KEY`; calling the tool returns that text. In this state the server opens no database, reads no workspace and makes no network call.
 
 If you launch the server from a terminal, the same message is also printed on stderr. The old name `CROSSREPO_GRAPH_LICENSE_KEY` is no longer read. If it is set, the message above gains a note saying it is no longer read and asking you to rename it to `CROSSREPOGRAPH_LICENSE_KEY`; the note never shows the value.
 
@@ -104,7 +104,7 @@ npx -y @desnarl/crossrepograph init /absolute/path/to/your-workspace            
 With a global install, run `crossrepograph init ...` instead. The workspace argument is optional and defaults to the current folder. What it does:
 
 - **Adds the instruction block to `CLAUDE.md` in the workspace root.** The block sits between `<!-- crossrepograph:start -->` and `<!-- crossrepograph:end -->`. If you already have a block, it is replaced in place; text outside the markers is not touched. If the markers are unbalanced it stops and tells you.
-- **Adds the six read-only allow rules to a Claude Code settings file.** The file depends on `--scope`: `user` (the default) is `~/.claude/settings.json`; `project` is `.claude/settings.json` in the workspace root; `local` is `.claude/settings.local.json` in the workspace root. A rule that is already in your `deny` or `ask` list is skipped, and your other rules are kept. `crossrepo_confirm` and `crossrepo_confirm_schema_ref` are never added.
+- **Adds the seven read-only allow rules to a Claude Code settings file.** The file depends on `--scope`: `user` (the default) is `~/.claude/settings.json`; `project` is `.claude/settings.json` in the workspace root; `local` is `.claude/settings.local.json` in the workspace root. A rule that is already in your `deny` or `ask` list is skipped, and your other rules are kept. `crossrepo_confirm` and `crossrepo_confirm_schema_ref` are never added.
 - **Does not edit your MCP client configuration.** It prints the `mcpServers` entry for you to add yourself, with a placeholder key. It never reads your license key.
 - **Shows a diff and asks before writing**, unless you pass `--yes` (or `-y`). Without a terminal and without `--yes` it shows the changes and exits with status 2. `--dry-run` writes nothing. Each file it changes first gets a backup next to it whose name ends in `.crossrepograph.bak`; add those to a `.gitignore` if you do not want them committed.
 - **Records what it changed** in the state directory, so that `uninit` can undo exactly that. Use `--server-name <name>` if you registered the server under a name other than `crossrepograph`; the allow rules carry that name. If you ran `init` with one scope, `uninit` first, or pass the same scope, before using another.
@@ -128,11 +128,11 @@ If your client defers MCP tools and they are not callable yet, load them first w
 ToolSearch `select:mcp__crossrepograph__crossrepo_impact,mcp__crossrepograph__crossrepo_consumers,mcp__crossrepograph__crossrepo_schema_refs`
 ````
 
-Replace `crossrepograph` in the `select:` string with the key you used under `mcpServers`. The prefix is `mcp__<server-name>__`. See the [MCP tool reference](../mcp-tools/reference.md) for all eight tools, including `crossrepo_deployment_refs`, `crossrepo_cicd_refs` and `crossrepo_topic_refs`.
+Replace `crossrepograph` in the `select:` string with the key you used under `mcpServers`. The prefix is `mcp__<server-name>__`. See the [MCP tool reference](../mcp-tools/reference.md) for all nine tools, including `crossrepo_deployment_refs`, `crossrepo_cicd_refs`, `crossrepo_topic_refs` and `crossrepo_route_refs`.
 
 ### Allow the read-only tools
 
-By default the client asks before every tool call. The six query tools only read, so you can allow them. In Claude Code, add this to `.claude/settings.json`. That file applies only to sessions started in the folder that holds it: we found that a session started in a repo folder did not use the rules in a `.claude/settings.json` at the workspace root, and was asked before every call (checked on Claude Code 2.1.319). To allow the tools in every repo, add the same rules to your user settings file, `~/.claude/settings.json`, instead; or add the file to each repo you start sessions in.
+By default the client asks before every tool call. The seven query tools only read, so you can allow them. In Claude Code, add this to `.claude/settings.json`. That file applies only to sessions started in the folder that holds it: we found that a session started in a repo folder did not use the rules in a `.claude/settings.json` at the workspace root, and was asked before every call (checked on Claude Code 2.1.319). To allow the tools in every repo, add the same rules to your user settings file, `~/.claude/settings.json`, instead; or add the file to each repo you start sessions in.
 
 ```json
 {
@@ -143,7 +143,8 @@ By default the client asks before every tool call. The six query tools only read
       "mcp__crossrepograph__crossrepo_schema_refs",
       "mcp__crossrepograph__crossrepo_deployment_refs",
       "mcp__crossrepograph__crossrepo_cicd_refs",
-      "mcp__crossrepograph__crossrepo_topic_refs"
+      "mcp__crossrepograph__crossrepo_topic_refs",
+      "mcp__crossrepograph__crossrepo_route_refs"
     ]
   }
 }
@@ -175,6 +176,7 @@ Which tool for which question:
 | Which repos deploy or reference this service or image | `crossrepo_deployment_refs` |
 | Which repos' GitHub Actions call into this repo | `crossrepo_cicd_refs` |
 | Who publishes or subscribes to this message topic (Go only) | `crossrepo_topic_refs` |
+| Which repos call this HTTP route | `crossrepo_route_refs` |
 | Record that an earlier answer missed a consumer, or that an HTTP match was right or wrong | `crossrepo_confirm`, `crossrepo_confirm_schema_ref` (these write to the query log; a person or your own pipeline calls them, not a reading agent) |
 
 An empty result means only that no TypeScript, JavaScript or Go file in the checked-out repos matched. It says nothing about repos that are not checked out, other languages, or HTTP calls between services.
@@ -189,7 +191,7 @@ Open the instructions file you pasted into (`CLAUDE.md` for Claude Code) and del
 
 ### Remove the allow rules
 
-In each settings file where you added them (`~/.claude/settings.json`, a repo's `.claude/settings.json`, or both), delete the six rules listed under [Allow the read-only tools](#allow-the-read-only-tools), and nothing else. Leave any rules you already had. If you used a server name other than `crossrepograph`, the rule names carry that name. `crossrepo_confirm` and `crossrepo_confirm_schema_ref` were never in the list, so there is nothing to remove for them.
+In each settings file where you added them (`~/.claude/settings.json`, a repo's `.claude/settings.json`, or both), delete the seven rules listed under [Allow the read-only tools](#allow-the-read-only-tools), and nothing else. Leave any rules you already had. If you used a server name other than `crossrepograph`, the rule names carry that name. `crossrepo_confirm` and `crossrepo_confirm_schema_ref` were never in the list, so there is nothing to remove for them.
 
 ### Remove the server
 
@@ -218,5 +220,5 @@ After changing the license key, restart the host (see [above](#if-the-key-is-mis
 - [Run the container image](../self-hosted/docker.md) — the GHCR image.
 - [Self-hosted deployment](../self-hosted/deployment.md) — the network calls v0.2.0 makes, storage and upgrades.
 - [What Desnarl keeps on disk](../self-hosted/state-directory.md) — where the state directory is, what each file is, and how the cache is built and refreshed.
-- [MCP tool reference](../mcp-tools/reference.md) — what all eight tools take and actually return.
+- [MCP tool reference](../mcp-tools/reference.md) — what all nine tools take and actually return.
 - [Client compatibility](./compatibility.md) — the AI coding tools we have tested Desnarl with, and what we have not.

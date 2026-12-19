@@ -30,7 +30,7 @@ Every tool call is logged to this instance's own local query log (`query-log.jso
 
 *"If I change this exported symbol, what breaks?"*
 
-Given a symbol and the sibling repo that exports it, returns every sibling-repo file that imports it, plus any repo referenced by a `package.json` dependency that isn't checked out locally (never a silent omission). A consuming repo can appear more than once in `consumers` — one entry per distinct file that imports the symbol, each carrying `fileKind` (`"source"` or `"test"`).
+Given a symbol and the sibling repo that exports it, returns every sibling-repo file that imports it, plus any repo referenced by a `package.json` dependency that isn't checked out locally (never a silent omission). A consuming repo can appear more than once in `consumers` — one entry per distinct file that imports the symbol, each carrying `fileKind` (`"source"` or `"test"`). Each `filePath` is relative to the folder that holds the repos: the repo name, then the path inside it (`identity-kyb/src/middleware/rate-limit.ts`). `crossrepo_consumers` answers the same way.
 
 ```json
 // Request
@@ -41,7 +41,7 @@ Given a symbol and the sibling repo that exports it, returns every sibling-repo 
   "symbol": "checkRateLimitWithPolicy",
   "sourceRepo": "internal-packages",
   "consumers": [
-    { "consumingRepo": "identity-kyb", "filePath": "/abs/path/identity-kyb/src/middleware/rate-limit.ts", "lineNumber": 12, "fileKind": "source" }
+    { "consumingRepo": "identity-kyb", "filePath": "identity-kyb/src/middleware/rate-limit.ts", "lineNumber": 12, "fileKind": "source" }
   ],
   "missingSiblings": [
     { "repo": "docs", "status": "not_checked_out" }
@@ -67,7 +67,7 @@ This is a **same-symbol-name heuristic, not real data-flow tracing.** A renamed 
   "symbol": "legacyHash",
   "sourceRepo": "shared-lib",
   "consumers": [
-    { "consumingRepo": "billing-api", "filePath": "src/index.ts", "lineNumber": 1, "resolutionMechanism": "heuristic", "fileKind": "source" }
+    { "consumingRepo": "billing-api", "filePath": "billing-api/src/index.ts", "lineNumber": 1, "resolutionMechanism": "heuristic", "fileKind": "source" }
   ],
   "missingSiblings": [],
   "unresolvableRepos": [],
@@ -79,7 +79,6 @@ This is a **same-symbol-name heuristic, not real data-flow tracing.** A renamed 
 Here `billing-api/src/index.ts` still has `import { legacyHash } from "@acme/shared-lib"`, although `shared-lib` no longer exports it. Read this as a list of files to review. Limits:
 
 - **A name match is a "review these" signal, not proof the file breaks.** Desnarl matched the imported name and the package name, and did not check that the import fails to compile or that the symbol is the one that was removed.
-- **Paths are repo-relative.** An import-based entry carries a path relative to its repo (`src/index.ts`), while an entry resolved from the export graph carries an absolute path.
 - **A package name two sibling repos both declare is not matched.** The import cannot be attributed to the source repo, so those imports are not listed. An empty list can therefore mean "ambiguous", not "no consumers".
 - **A deleted entry file is still reported.** If the source repo's entry file was deleted, `unresolvableRepos` still lists the repo with reason `missing_entry_file`, alongside the consumers found. Check it before trusting the list.
 - **Head checkout only.** Desnarl reads only the imports it has already parsed from each repo's current checkout. It does no merge-base reading and makes no network call. It does not compare against a base ref.
@@ -143,8 +142,8 @@ Given a shared package name, returns every sibling repo that consumes it, each c
 {
   "packageName": "@your-scope/rate-limit",
   "consumers": [
-    { "consumingRepo": "identity-kyb", "filePath": "/abs/path/identity-kyb/src/middleware/rate-limit.ts", "fileKind": "source", "declaredVersionRange": "^1.0.0", "resolvedVersion": "1.0.3", "resolutionMethod": "lockfile" },
-    { "consumingRepo": "scope-policy", "filePath": "/abs/path/scope-policy/src/rate-limit.test.ts", "fileKind": "test", "declaredVersionRange": "^1.2.0", "resolvedVersion": "1.2.0", "resolutionMethod": "registry" }
+    { "consumingRepo": "identity-kyb", "filePath": "identity-kyb/src/middleware/rate-limit.ts", "fileKind": "source", "declaredVersionRange": "^1.0.0", "resolvedVersion": "1.0.3", "resolutionMethod": "lockfile" },
+    { "consumingRepo": "scope-policy", "filePath": "scope-policy/src/rate-limit.test.ts", "fileKind": "test", "declaredVersionRange": "^1.2.0", "resolvedVersion": "1.2.0", "resolutionMethod": "registry" }
   ],
   "consumerRepos": [
     { "consumingRepo": "identity-kyb", "fileCount": 1, "declaredVersionRange": "^1.0.0", "resolvedVersion": "1.0.3", "resolutionMethod": "lockfile" },

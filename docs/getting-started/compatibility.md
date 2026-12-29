@@ -3,6 +3,8 @@ sidebar_position: 2
 title: Client compatibility
 ---
 
+import NotReleased from '../_not-released.mdx';
+
 # Client compatibility
 
 Desnarl is an MCP server that your AI coding tool launches. This page lists the tools we have actually run it with, what was checked, and what we have not checked yet. A client is listed as tested only when every check below passed on the version and date shown.
@@ -83,6 +85,8 @@ The JSON on the [install page](./install.md#add-it-to-your-mcp-client) is the `m
 - **Codex CLI** uses TOML: a `[mcp_servers.crossrepograph]` table in `~/.codex/config.toml` with `command`, `args` and an `env` table. To run it non-interactively, each tool call must be approved in advance, because there is nobody to ask.
 - **Antigravity CLI**: `agy mcp add --env CROSSREPOGRAPH_LICENSE_KEY=<key> crossrepograph node <path-to>/dist/mcp/index.js <your-workspace>`.
 - **Grok Build**: `grok mcp add --scope user --env CROSSREPOGRAPH_LICENSE_KEY=<key> crossrepograph node -- <path-to>/dist/mcp/index.js <your-workspace>`. A server added with `--scope project` is not started until that folder is trusted in an interactive session. Grok also starts any other MCP servers you have configured.
+
+<NotReleased />
 
 The commands above show the form for a source build (`node <path-to>/dist/mcp/index.js`). With the npm package, use `npx` as the command and `-y @desnarl/crossrepograph <your-workspace>` as its arguments, or `crossrepograph <your-workspace>` after a global install; we ran these four clients with the source-build form and did not re-run each with `npx`. Replace `<key>` with your own license key. Client commands and file formats change between releases; if one of these no longer works, check the client's own MCP documentation.
 

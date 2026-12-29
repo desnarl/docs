@@ -3,6 +3,8 @@ sidebar_position: 1
 title: Install
 ---
 
+import NotReleased from '../_not-released.mdx';
+
 # Install
 
 **Requirements:** Node.js >= 24 (for the npm package), or a container runtime (for the image). Desnarl reads your repos from disk and writes its cache to a [state directory](../self-hosted/state-directory.md) outside them, so the user running the server needs read access to the workspace and write access to that directory.
@@ -15,21 +17,21 @@ Desnarl reads **TypeScript and Go** repos only. A subdirectory counts as a repo 
 
 Every channel needs a [license key](#license-key) and runs the same server over stdio. Your MCP client launches it; you do not start it yourself.
 
+<NotReleased />
+
 | Channel | Use it when | How |
 |---|---|---|
 | **npm, through `npx`** (primary) | You use an MCP client on your own machine | Put `npx -y @desnarl/crossrepograph <workspace-root>` in the client's MCP configuration (below). Nothing to install first. |
 | **npm, global install** | You want the first start to be fast, or to pin a version | `npm i -g @desnarl/crossrepograph`, then use the command `crossrepograph` in the client's configuration. |
 | **Container image** | A locked-down machine or a container-based setup | `ghcr.io/desnarl/crossrepograph`. See [Run the container image](../self-hosted/docker.md). |
 
-All three are published from the same release tag. The [GitHub release](https://github.com/desnarl/crossrepograph/releases) lists the image pull command pinned to a digest, the npm package name and the checksum of the npm tarball.
-
 **The first start is slower.** The first `npx` run downloads the package and its native tree-sitter grammars, so the first start takes longer than later ones, and a client with a short start-up timeout can mark the server as failed on that first launch. If that happens, run `npm i -g @desnarl/crossrepograph` once and restart the client. We have not measured how long a cold download takes.
 
-**Versions and tags.** A plain release tag such as `v0.2.0` publishes to the npm `latest` tag. A tag with a hyphen (a pre-release) publishes to `next` and never to `latest`. The image follows the same rule for its `latest` tag. npm releases are staged and go live only when a maintainer approves them, so a GitHub release can appear a little before the npm version does.
+**Versions and tags.** A plain release tag such as `v0.2.0` publishes to the npm `latest` tag. A tag with a hyphen (a pre-release) publishes to `next` and never to `latest`. The image follows the same rule for its `latest` tag. npm releases are staged and go live only when a maintainer approves them, so the npm version can appear a little after the release tag does.
 
 **The image is built for `linux/amd64` only.** On an ARM host it will not pull a matching image, or will run under slow emulation. Use the npm package there.
 
-**Building from source** is for contributors, not for using Desnarl. It is `npm install` then `npm run build` in a checkout of [`desnarl/crossrepograph`](https://github.com/desnarl/crossrepograph), which produces `dist/mcp/index.js`. Point `"command": "node"` at that file in place of the `npx` line below.
+**Building from source** is for contributors, not for using Desnarl. It is `npm install` then `npm run build` in a checkout of the source repository, `desnarl/crossrepograph`, which is not public yet. The build produces `dist/mcp/index.js`. Point `"command": "node"` at that file in place of the `npx` line below.
 
 ## License key
 
@@ -51,6 +53,8 @@ After you set or fix the key, restart the host so it starts the server again wit
 ## Add it to your MCP client
 
 Point it at the workspace root directory that contains your sibling repos as immediate subdirectories. The layout must be flat: a subdirectory counts as a repo if it has a `package.json` or `go.mod` at its top level, or one within three folders below it (a monorepo of services, or a repo whose manifests live in `apps/` or `cmd/`). Checkouts nested deeper than that are not found. Every top-level folder that is not read as a repo is named in each answer's `nonRepoFolders` field, with a reason (see [Folders that are not repos](../mcp-tools/reference.md#non-repo-folders)):
+
+<NotReleased />
 
 ```json
 {
@@ -95,6 +99,8 @@ Connecting the server does not make an agent use it. Left alone, many agents ans
 ### Do it with one command (Claude Code)
 
 `crossrepograph init` makes the two edits below for you, and `crossrepograph uninit` reverses them. It supports Claude Code only; for any other client, make the edits by hand as described in the next two sections.
+
+<NotReleased />
 
 ```sh
 npx -y @desnarl/crossrepograph init /absolute/path/to/your-workspace --dry-run   # show the changes only
@@ -203,6 +209,8 @@ Nothing above touches the [state directory](../self-hosted/state-directory.md); 
 
 
 ## Updating and uninstalling the program
+
+<NotReleased />
 
 - **`npx`:** `npx -y` fetches the newest published version and caches it, so you may not get a newer release on a machine that already has one cached. To pick a version deliberately, put it in the `args`, for example `@desnarl/crossrepograph@<version>`.
 - **Global install:** `npm i -g @desnarl/crossrepograph` again to update; `npm rm -g @desnarl/crossrepograph` to remove.

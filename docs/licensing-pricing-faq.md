@@ -3,6 +3,8 @@ sidebar_position: 5
 title: Licensing & pricing FAQ
 ---
 
+import NotReleased from './_not-released.mdx';
+
 # Licensing & pricing FAQ
 
 ## How much does Desnarl cost?
@@ -66,6 +68,8 @@ No. Storage and compute both run where you run them — the operator never holds
 **On GDPR specifically:** this reduces Desnarl's GDPR exposure to standard SaaS-signup scope — it does not eliminate it. Account creation, and the license check-in, are still personal/business data processing under GDPR's general scope even though your code never leaves your infrastructure.
 
 ## How do I get help?
+
+<NotReleased />
 
 Bug reports and feature requests go to Issues on the public [`desnarl/crossrepograph`](https://github.com/desnarl/crossrepograph/issues) repository; they are not a support channel. License and payment problems go through an in-portal ticket, once the license portal ships that feature. See [Troubleshooting → Getting help](./troubleshooting.md#getting-help). There is no email support and no public Discord/community support channel, for any tier.
 

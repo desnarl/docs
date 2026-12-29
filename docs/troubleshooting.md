@@ -3,6 +3,8 @@ sidebar_position: 6
 title: Troubleshooting
 ---
 
+import NotReleased from './_not-released.mdx';
+
 # Troubleshooting & recovery
 
 This page covers the recovery scenarios that are documented today. A license check-in that is stuck, showing an "unverified" notice or blocking, is covered in [License check-in](./self-hosted/license-check-in.md#if-you-are-blocked-or-see-an-unverified-notice). A missing or malformed license key is covered below.
@@ -43,7 +45,9 @@ If a repo never appears in any answer, look for it in the answer's `nonRepoFolde
 
 ## Docker image fails to pull or run
 
-The image is published to `ghcr.io/desnarl/crossrepograph` on each tagged release. A pull failure is most often one of two causes, not a broken image:
+<NotReleased />
+
+From v0.2.0 the image will be published to `ghcr.io/desnarl/crossrepograph` on each tagged release. After that release, a pull failure is most often one of two causes, not a broken image:
 
 - **The package is still private.** GHCR container packages default to private on their very first publish. If `docker pull ghcr.io/desnarl/crossrepograph:<tag>` returns `denied` or `unauthorized` with no credentials configured, this is the most likely cause — check whether the package has been made public yet before assuming your own setup is wrong.
 - **`linux/amd64` only.** This image is built for `linux/amd64` only as of Phase 2 — running it on an ARM host (e.g. Apple Silicon without Rosetta, an ARM-based cloud instance) will either fail to pull a matching manifest or run under slow binary translation. There is no multi-arch build yet.
@@ -79,6 +83,8 @@ Run the server from a terminal with the same arguments and environment your clie
 | `crossrepograph: cache warm-up failed: ...` | The background read of your repos failed. The server keeps running and the next query reads the repos itself. If it repeats, the reason names the cause. |
 | `crossrepograph: CROSSREPOGRAPH_CHECKIN_URL is not a valid https endpoint, so the licence check is off.` | The override is not an `https` URL with the exact path `/api/license/check-in`. The check-in is off until you fix or unset it. |
 
+<NotReleased />
+
 If the client shows the server as failed but nothing prints in a terminal, the likely causes are: Node.js older than 24 (check `node -v` in the environment the client uses, which for a desktop client is not always your shell's), a client that cannot find `npx` on its `PATH`, or a cold `npx` download that outlasted the client's start-up timeout (run `npm i -g @desnarl/crossrepograph` once, then use the command `crossrepograph`). A failed query-log or report write is also reported on stderr but does not fail the tool call.
 
 ## Only `crossrepo_license_required` appears, or Desnarl's tools are missing
@@ -98,6 +104,8 @@ If a query takes much longer than that, the cause is usually the workspace or th
 *Measured on 2026-10-05, against `crossrepo_consumers` and `crossrepo_impact`, on engine commit `527874d`.*
 
 ## Getting help
+
+<NotReleased />
 
 **Bug reports and feature requests** go to Issues on the public repository, [`desnarl/crossrepograph`](https://github.com/desnarl/crossrepograph/issues). Issues are public, and they are not a support channel: there is no promised response time. **Never post a license key, the contents of `query-log.jsonl` or `graph.db`, repo or package names you treat as confidential, or file paths from your workspace.** Share the Desnarl version, the exact error line printed on stderr, and the text of any notice a tool result showed (for example an unverified or payment-problem notice).
 

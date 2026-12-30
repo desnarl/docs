@@ -393,8 +393,8 @@ Given an HTTP route path, and optionally a method, returns the route definitions
 
 Call it in one of two modes. Exactly one is used per call:
 
-- `routePath` (with an optional `method`) asks about one route. `routeHandle` can replace `routePath`: every definition and every listed route carries one, and it always works, including for a route whose path is shown as `<unprintable>` or with `{}` segments. A handle names the workspace as it is now; if one is no longer known, call `list` again.
-- `list: true` (with an optional `repo`) lists the routes a repo, or the whole workspace, defines, with a `callerCount` for each. `includeWeakerCandidates` does not apply to it.
+- `routePath` (with an optional `method`) asks about one route. `routeHandle` can replace `routePath`: every definition row and every row of the [full list](#route-list) carries one, and it always works, including for a route whose path is shown as `<unprintable>` or with `{}` segments. A handle names the workspace as it is now; if one is no longer known, ask by path, or call `list` with `detail: "full"` again.
+- `list: true` (with an optional `repo`) asks about every route of a repo, or of the whole workspace. It answers with a short text by default, described under [Listing routes](#route-list). `includeWeakerCandidates` does not apply to it.
 
 ```json
 // Request
@@ -428,7 +428,47 @@ Call it in one of two modes. Exactly one is used per call:
 
 It reads "1 weaker candidate" when N is 1, and "at least N weaker candidates" when `weakerCandidatesCountIsLowerBound` is `true`. That happens when the cap on weak matches dropped some before the question was asked. The text is fixed and holds only a count, never a repo or file name. `callersSummary` is absent in every other case, including when nothing is hidden. `weakerCandidatesNotShown` carries the same count as an integer.
 
-**Call sites whose URL could not be read** are listed separately under `routeCallSitesUnresolved`, only when a route matched, and they may also call the route. At most 20 rows are returned; `unresolvedCallSiteCount` and `omittedUnresolvedCallSites` give the full count and the number left out. A `list` answer is capped at 200 routes (`omittedRoutes`).
+**Call sites whose URL could not be read** are listed separately under `routeCallSitesUnresolved`, only when a route matched, and they may also call the route. At most 20 rows are returned; `unresolvedCallSiteCount` and `omittedUnresolvedCallSites` give the full count and the number left out.
+
+### Listing routes {/* #route-list */}
+
+:::warning[v0.2.0 is not released yet]
+This describes the version that will be released as v0.2.0. Earlier pre-release builds answer `list: true` with JSON.
+:::
+
+`list: true` answers with **plain text, not JSON**: each repo's routes, the other repos that call each one, and how they call it.
+
+```text
+// Request
+{ "list": true }
+
+// Response (abridged)
+Routes that another repository calls: 3 of 9, in 2 repositories. The counts are of distinct calling repositories. A repository's calls to its own routes are not counted.
+
+orders-api: called by 3 repositories
+  POST /v1/orders: 1 repository, 1 file
+    writes the request: storefront
+  GET /v1/orders/:id: 3 repositories, 4 files
+    writes the request: storefront
+    calls the wrapper function getOrder of api-client: billing-svc, shipping-svc
+  no caller found in another repository: GET /healthz
+```
+
+- **"writes the request"** means the calling file makes the HTTP call itself. **"calls the wrapper function X of Y"** means it goes through a function `X` that Desnarl traced to repo `Y`. The repo named as the wrapper's owner is read from the source. How often it is right on real code has not been measured, so check it before you act on it.
+- **"no caller found in another repository" is not "unused".** The notes at the end of the text say what was not read, which call sites had a URL that could not be read, and which routes have weaker candidates. Read them before you treat a route as uncalled.
+- Only strong matches count as callers. A repo's calls to its own routes and calls from test files are counted separately.
+- The text gives no calling files or lines. For those, ask about one route with `routePath`.
+
+**Size.** The text is at most 12,000 characters. When a workspace needs more, details are folded, starting with the names of routes nobody else calls and the least-called repos, and the text says what was folded and how to ask for it.
+
+**The full list.** Add `detail: "full"` for JSON with each route's file, line, `routeHandle` and `callerCount`. It is capped at 200 routes (`omittedRoutes`). `"full"` is the only accepted value, and `detail` works only with `list: true`. A script that parses the list as JSON must pass it.
+
+```json
+// Request
+{ "list": true, "repo": "orders-api", "detail": "full" }
+```
+
+### Limits of a route answer
 
 **What it doesn't do.** It lists the static callers found in the checked-out sources. It does not read which response fields a caller uses, whether it handles a new status code, or whether a type change breaks it. Callers built at runtime, in languages or frameworks not read, or behind a gateway or proxy may also call the route. Vendored and bundled third-party files are not read. Like the other read tools, results reflect each repo's current on-disk working tree, including uncommitted changes.
 
